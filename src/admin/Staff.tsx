@@ -2,7 +2,8 @@ import { FormEvent, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import * as api from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { batchesOf, BATCHES, downloadCsv, fmtDate, todayISO } from '../lib/format';
+import { downloadCsv, fmtDate, todayISO } from '../lib/format';
+import { batchesOf, formatBatches, useBatchNames } from '../lib/batches';
 import { useApi } from '../lib/useApi';
 import { Async, Avatar, Badge, Card, Empty, Field, Icon, ImageInput, Modal, SearchBox, Stat, useAction, useConfirm } from '../lib/ui';
 import type { Staff } from '../lib/types';
@@ -57,16 +58,18 @@ function StaffForm({ member, onClose, onSaved }: { member?: Staff; onClose: () =
     joined: member?.joined ?? '', address: member?.address ?? '', photo: (member?.photo ?? null) as string | null,
     username: member?.username ?? '', password: '',
   });
-  const [batches, setBatches] = useState<string[]>(batchesOf(member?.batch ?? 'Batch A'));
+  const [batches, setBatches] = useState<string[]>(batchesOf(member?.batch));
+  const batchNames = useBatchNames();
+  const batchOptions = [...batchNames, ...batches.filter(b => !batchNames.includes(b))];
   const [fide, setFide] = useState(fideForm(member));
   const { busy, run } = useAction();
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(v => ({ ...v, [k]: e.target.value }));
-  const toggle = (b: string) => setBatches(v => (v.includes(b) ? v.filter(x => x !== b) : [...v, b].sort()));
+  const toggle = (b: string) => setBatches(v => (v.includes(b) ? v.filter(x => x !== b) : batchOptions.filter(x => x === b || v.includes(x))));
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!batches.length) return;
-    const body: Record<string, unknown> = { ...f, ...fideBody(fide), batch: `Batch ${batches.map(b => b.slice(-1)).join(', ')}`, photo: f.photo ? f.photo.replace(/^https?:\/\/[^/]+/, '') : null };
+    const body: Record<string, unknown> = { ...f, ...fideBody(fide), batch: formatBatches(batches), photo: f.photo ? f.photo.replace(/^https?:\/\/[^/]+/, '') : null };
     if (!f.password) delete body.password;
     if (!f.username) delete body.username;
     const r = await run(() => (member ? api.updateStaff(member.id, body) : api.addStaff(body)), member ? 'Staff updated' : 'Staff added');
@@ -83,7 +86,7 @@ function StaffForm({ member, onClose, onSaved }: { member?: Staff; onClose: () =
         <Field label="Phone"><input value={f.phone} onChange={set('phone')} /></Field>
         <div className="field full">
           <span className="field-label">Batches taught *</span>
-          <div className="chip-select">{BATCHES.map(b => <button type="button" key={b} className={`chip ${batches.includes(b) ? 'on' : ''}`} onClick={() => toggle(b)}>{batches.includes(b) && <Icon name="check" size={14} />}{b}</button>)}</div>
+          <div className="chip-select">{!batchOptions.length && <span className="muted">No batches yet – add them under Batches.</span>}{batchOptions.map(b => <button type="button" key={b} className={`chip ${batches.includes(b) ? 'on' : ''}`} onClick={() => toggle(b)}>{batches.includes(b) && <Icon name="check" size={14} />}{b}</button>)}</div>
         </div>
         <Field label="Address" full><input value={f.address} onChange={set('address')} /></Field>
         <Field label="Joined" hint="e.g. Jun 2023 – leave empty for this month"><input value={f.joined} onChange={set('joined')} /></Field>

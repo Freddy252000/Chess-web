@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import * as api from '../lib/api';
 import { BarChart, LineChart, Ring } from '../lib/charts';
 import { Ratings } from '../lib/fide';
-import { BATCHES, downloadCsv, fmtDate, monthKey, monthTitle, shiftMonth, signed } from '../lib/format';
+import { useBatchNames } from '../lib/batches';
+import { downloadCsv, fmtDate, monthKey, monthTitle, shiftMonth, signed } from '../lib/format';
 import { useSite } from '../lib/site';
 import { useApi } from '../lib/useApi';
 import { Async, Avatar, Badge, Card, Empty, Icon, Progress, SearchBox, Stat, Tabs, useToast } from '../lib/ui';
@@ -122,6 +123,7 @@ function AcademyReport({ month }: { month: string }) {
 function StudentReports({ month }: { month: string }) {
   const students = useApi(() => api.getStudents());
   const summary = useApi(() => api.getReportSummary(month), [month]);
+  const batchNames = useBatchNames();
   const { settings } = useSite();
   const pdf = usePdf();
   const [q, setQ] = useState('');
@@ -142,7 +144,7 @@ function StudentReports({ month }: { month: string }) {
     <>
       <div className="toolbar">
         <SearchBox value={q} onChange={setQ} placeholder="Search student…" />
-        <select className="input" value={batch} onChange={e => setBatch(e.target.value)} aria-label="Batch"><option value="">All batches</option>{BATCHES.map(b => <option key={b}>{b}</option>)}</select>
+        <select className="input" value={batch} onChange={e => setBatch(e.target.value)} aria-label="Batch"><option value="">All batches</option>{batchNames.map(b => <option key={b}>{b}</option>)}</select>
         <div className="grow" />
         <button className="btn btn-primary" disabled={!list.length || !!pdf.busy} onClick={downloadAll}>
           <Icon name="download" />{pdf.busy?.startsWith('all') ? `Creating… ${pdf.busy.slice(4)}` : `All ${list.length} students (PDF)`}

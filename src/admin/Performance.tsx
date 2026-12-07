@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import * as api from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { HBars, LineChart } from '../lib/charts';
-import { batchesOf, BATCHES } from '../lib/format';
+import { batchesOf, useBatchNames } from '../lib/batches';
 import { useApi } from '../lib/useApi';
 import { Async, Avatar, Badge, Card, Empty, Icon, Progress, SearchBox, Stat } from '../lib/ui';
 import type { Student } from '../lib/types';
@@ -17,6 +17,7 @@ export default function PerformancePage() {
   const [batch, setBatch] = useState('');
   const [q, setQ] = useState('');
   const [assess, setAssess] = useState<Student | null>(null);
+  const all = useBatchNames();
   const mine = user?.role === 'staff' ? batchesOf(me.data?.batch) : null;
 
   const list = useMemo(() => (students.data ?? [])
@@ -40,7 +41,7 @@ export default function PerformancePage() {
       </div>
       <div className="toolbar">
         <SearchBox value={q} onChange={setQ} placeholder="Search student…" />
-        <select className="input" value={batch} onChange={e => setBatch(e.target.value)}><option value="">All batches</option>{(mine ?? BATCHES).map(b => <option key={b}>{b}</option>)}</select>
+        <select className="input" value={batch} onChange={e => setBatch(e.target.value)}><option value="">All batches</option>{(mine ?? all).map(b => <option key={b}>{b}</option>)}</select>
       </div>
       <Card pad={false}>
         <Async state={students}>

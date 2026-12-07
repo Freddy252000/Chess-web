@@ -1,9 +1,10 @@
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import * as api from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { BarChart, HBars, LineChart, Ring } from '../lib/charts';
-import { BATCHES, downloadCsv, fmtDate, signed, todayISO } from '../lib/format';
+import { useBatchNames } from '../lib/batches';
+import { downloadCsv, fmtDate, signed, todayISO } from '../lib/format';
 import { useApi } from '../lib/useApi';
 import { Async, Avatar, Badge, Card, Empty, Field, Icon, ImageInput, Modal, Progress, SearchBox, Stat, Tabs, useAction, useConfirm } from '../lib/ui';
 import type { AssessmentInput, SkillKey, Student } from '../lib/types';
@@ -15,9 +16,10 @@ export function StudentsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
   const students = useApi(() => api.getStudents());
+  const batchNames = useBatchNames();
   const [params, setParams] = useSearchParams();
   const [q, setQ] = useState('');
-  const [batch, setBatch] = useState('');
+  const [batch, setBatch] = useState(() => params.get('batch') ?? '');
   const [level, setLevel] = useState('');
   const [status, setStatus] = useState('');
   const [editing, setEditing] = useState<Student | 'new' | null>(params.get('new') && isAdmin ? 'new' : null);
@@ -44,7 +46,7 @@ export function StudentsPage() {
       </div>
       <div className="toolbar">
         <SearchBox value={q} onChange={setQ} placeholder="Search name, ID, parent, phone, FIDE ID…" />
-        <select className="input" value={batch} onChange={e => setBatch(e.target.value)} aria-label="Batch"><option value="">All batches</option>{BATCHES.map(b => <option key={b}>{b}</option>)}</select>
+        <select className="input" value={batch} onChange={e => setBatch(e.target.value)} aria-label="Batch"><option value="">All batches</option>{batchNames.map(b => <option key={b}>{b}</option>)}</select>
         <select className="input" value={level} onChange={e => setLevel(e.target.value)} aria-label="Level"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
         <select className="input" value={status} onChange={e => setStatus(e.target.value)} aria-label="Status"><option value="">Any status</option><option>Active</option><option>Inactive</option></select>
       </div>
@@ -86,12 +88,15 @@ const inputToDob = (v: string) => { const m = v.match(/^(\d{4})-(\d{2})-(\d{2})$
 export function StudentForm({ student, prefill, onClose, onSaved }: { student?: Student; prefill?: Partial<Student>; onClose: () => void; onSaved: (s: Student) => void }) {
   const init = student ?? prefill ?? {};
   const [f, setF] = useState({
-    name: init.name ?? '', dob: dobToInput(init.dob), gender: init.gender ?? 'Male', level: init.level ?? 'Beginner', batch: init.batch ?? 'Batch A',
+    name: init.name ?? '', dob: dobToInput(init.dob), gender: init.gender ?? 'Male', level: init.level ?? 'Beginner', batch: init.batch ?? '',
     phone: init.phone ?? '', email: init.email ?? '', parent: init.parent ?? '', parentPhone: init.parentPhone ?? '', address: init.address ?? '',
     joined: init.joined ?? '', status: init.status ?? 'Active', photo: (init.photo ?? null) as string | null,
     username: init.username ?? '', password: '',
   });
   const [fide, setFide] = useState(fideForm(init));
+  const batchNames = useBatchNames();
+  const batchOptions = f.batch && !batchNames.includes(f.batch) ? [f.batch, ...batchNames] : batchNames;
+  useEffect(() => { if (!f.batch && batchNames.length) setF(v => ({ ...v, batch: batchNames[0] })); }, [batchNames, f.batch]);
   const { busy, run } = useAction();
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(v => ({ ...v, [k]: e.target.value }));
 
@@ -113,7 +118,7 @@ export function StudentForm({ student, prefill, onClose, onSaved }: { student?: 
         <Field label="Date of birth"><input type="date" value={f.dob} onChange={set('dob')} max={todayISO()} /></Field>
         <Field label="Gender"><select value={f.gender} onChange={set('gender')}><option>Male</option><option>Female</option><option>Other</option></select></Field>
         <Field label="Level"><select value={f.level} onChange={set('level')}><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></Field>
-        <Field label="Batch"><select value={f.batch} onChange={set('batch')}>{BATCHES.map(b => <option key={b}>{b}</option>)}</select></Field>
+        <Field label="Batch"><select value={f.batch} onChange={set('batch')} required>{!batchOptions.length && <option value="">No batches yet</option>}{batchOptions.map(b => <option key={b}>{b}</option>)}</select></Field>
         <Field label="Status"><select value={f.status} onChange={set('status')}><option>Active</option><option>Inactive</option></select></Field>
         <Field label="Phone"><input value={f.phone} onChange={set('phone')} /></Field>
         <Field label="Email"><input type="email" value={f.email} onChange={set('email')} /></Field>

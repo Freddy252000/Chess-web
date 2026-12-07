@@ -10,6 +10,7 @@ import { AdminDashboard, StaffDashboard, StudentDashboard } from './Dashboard';
 import { StudentDetail, StudentsPage } from './Students';
 import { StaffDetail, StaffPage } from './Staff';
 import AttendancePage from './Attendance';
+import BatchesPage from './Batches';
 import PerformancePage from './Performance';
 import { MatchDetail, MatchesPage } from './Matches';
 import ReportsPage from './Reports';
@@ -27,6 +28,7 @@ const NAV: { title: string; items: NavItem[] }[] = [
   { title: 'Academy', items: [
     { to: '/admin/students', label: 'Students', icon: 'users', roles: ['admin', 'staff'] },
     { to: '/admin/staff', label: 'Staff', icon: 'user', roles: ['admin'] },
+    { to: '/admin/batches', label: 'Batches', icon: 'target', roles: ['admin'] },
     { to: '/admin/attendance', label: 'Attendance', icon: 'calendar', roles: ['admin', 'staff'] },
     { to: '/admin/performance', label: 'Performance', icon: 'activity', roles: ['admin', 'staff'] },
     { to: '/admin/matches', label: 'Matches', icon: 'trophy', roles: ['admin', 'staff', 'student'] },
@@ -133,6 +135,7 @@ function Shell({ role }: { role: Role }) {
             <Route path="students/:id" element={A(AS, <StudentDetail />)} />
             <Route path="staff" element={A(['admin'], <StaffPage />)} />
             <Route path="staff/:id" element={A(AS, <StaffDetail />)} />
+            <Route path="batches" element={A(['admin'], <BatchesPage />)} />
             <Route path="attendance" element={A(AS, <AttendancePage />)} />
             <Route path="performance" element={A(AS, <PerformancePage />)} />
             <Route path="matches" element={<MatchesPage />} />

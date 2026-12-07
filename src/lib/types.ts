@@ -61,7 +61,9 @@ export interface StudentReport {
   performance: { score: number; previous: number | null; improvement: number; level: string };
   history: { id: number; date: string; score: number; level: string; delta: number | null }[];
 }
-export interface Account { refId: string; username: string; role: Role; name: string; status: string; createdAt: string }
+export interface Batch { name: string; students: number; staff: number }
+/** password: readable copy for admins; null when it was set before passwords were stored readable (reset it to see it) */
+export interface Account { refId: string; username: string; password: string | null; role: Role; name: string; status: string; createdAt: string }
 
 /* ───────── website / CMS ───────── */
 export type Settings = Record<string, string>;

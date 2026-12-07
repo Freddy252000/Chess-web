@@ -68,6 +68,10 @@ export const getAccounts = () => get<T.Account[]>('/users');
 export const resetPassword = (refId: string, password: string) => post(`/users/${refId}/password`, { password });
 
 /* ───────── academy ───────── */
+export const getBatches = () => get<T.Batch[]>('/batches');
+export const addBatch = (name: string) => post<T.Batch[]>('/batches', { name });
+export const renameBatch = (current: string, name: string) => put<T.Batch[]>(`/batches/${encodeURIComponent(current)}`, { name });
+export const deleteBatch = (name: string) => request<T.Batch[]>(`/batches/${encodeURIComponent(name)}`, { method: 'DELETE' });
 export const getStudents = (batch?: string) => get<T.Student[]>(`/students${qs({ batch })}`);
 export const getStudent = (id: string) => get<T.Student>(`/students/${id}`);
 export const addStudent = (b: Record<string, unknown>) => post<T.Student>('/students', b);

@@ -252,7 +252,12 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .site-nav a.active { color: var(--green); font-weight: 700; }
 .site-actions { display: flex; gap: 8px; }
 .site-menu-btn { display: none; }
+.site-nav-actions { display: none; }
 @media (max-width: 1020px) {
+  .site-nav-actions { display: flex; gap: 10px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+  .site-nav .site-nav-actions .btn { flex: 1; height: 44px; padding: 0 16px; font-size: 15px; font-weight: 600; }
+  .site-nav .site-nav-actions .btn-ghost { border-color: var(--border); color: var(--text); }
+  .site-nav .site-nav-actions .btn-primary { color: var(--on-green, #fff); background: var(--green); }
   .site-nav { display: none; position: absolute; top: 72px; left: 0; right: 0; flex-direction: column; background: #fff; padding: 10px 16px 16px; border-bottom: 1px solid var(--border); box-shadow: var(--shadow-lg); }
   .site-nav.open { display: flex; }
   .site-menu-btn { display: inline-grid; margin-left: auto; }

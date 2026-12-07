@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import * as api from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { batchesOf, BATCHES, fmtDate, todayISO } from '../lib/format';
+import { fmtDate, todayISO } from '../lib/format';
+import { batchesOf, useBatchNames } from '../lib/batches';
 import { useApi } from '../lib/useApi';
 import { Async, Avatar, Badge, Card, Empty, Field, Icon, Stat, useAction } from '../lib/ui';
 
@@ -9,7 +10,8 @@ import { Async, Avatar, Badge, Card, Empty, Field, Icon, Stat, useAction } from 
 export default function AttendancePage() {
   const { user } = useAuth();
   const me = useApi(async () => (user?.role === 'staff' ? api.getStaffMember(user.refId) : null), [user?.refId]);
-  const batches = user?.role === 'staff' ? batchesOf(me.data?.batch) : BATCHES;
+  const all = useBatchNames();
+  const batches = user?.role === 'staff' ? batchesOf(me.data?.batch) : all;
   const [date, setDate] = useState(todayISO());
   const [batch, setBatch] = useState('');
   useEffect(() => { if (!batch && batches.length) setBatch(batches[0]); }, [batches, batch]);

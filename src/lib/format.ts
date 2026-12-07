@@ -30,9 +30,6 @@ export const timeAgo = (iso: string) => {
   return d < 7 ? `${d}d ago` : fmtDate(iso.slice(0, 10));
 };
 export const signed = (n: number) => `${n >= 0 ? '+' : ''}${n}`;
-/** "Batch B, C" -> ["Batch B", "Batch C"] */
-export const batchesOf = (batch?: string) => (batch?.match(/\b[A-Z]\b/g) ?? []).map(l => `Batch ${l}`);
-export const BATCHES = ['Batch A', 'Batch B', 'Batch C', 'Batch D'];
 export const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 export const levelOf = (score: number) => (score >= 80 ? 'Advanced' : score >= 65 ? 'Intermediate' : 'Beginner');
 

@@ -47,6 +47,10 @@ export default function SiteLayout() {
             <Brand name={s.academyName} logo={s.logo} sub={s.foundedYear ? `Since ${s.foundedYear}` : undefined} />
             <nav className={`site-nav ${open ? 'open' : ''}`} aria-label="Main">
               {NAV.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
+              <div className="site-nav-actions">
+                <Link to="/admin" className="btn btn-ghost">{user ? 'Dashboard' : 'Login'}</Link>
+                {admissions && <Link to="/enroll" className="btn btn-primary">Enroll</Link>}
+              </div>
             </nav>
             <div className="site-actions">
               <Link to="/admin" className="btn btn-ghost">{user ? 'Dashboard' : 'Login'}</Link>
